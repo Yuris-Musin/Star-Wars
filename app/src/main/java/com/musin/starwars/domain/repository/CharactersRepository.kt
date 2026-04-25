@@ -7,8 +7,7 @@ interface CharactersRepository {
 
     fun getCharacters(): Flow<Result<List<Character>>>
 
-    //fun getCharacterDetails(characterId: Int): Flow<Result<Character>>
-    suspend fun getCharacterDetails(name: String): Result<Character>
+    suspend fun getCharacterDetails(id: Int): Result<Character>
 
     suspend fun refreshCharacters(): Result<Unit>
 

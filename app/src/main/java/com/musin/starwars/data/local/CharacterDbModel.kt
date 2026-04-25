@@ -15,9 +15,8 @@ data class CharacterDbModel(
     val birthYear: String,
     val gender: String,
     val homeWorld: String,
-    val films: String,
-    val species: String,
-    val vehicles: String,
-    val starships: String,
-    val url: String
+    val films: List<String>,
+    val species: List<String>,
+    val vehicle: List<String>,
+    val starship: List<String>
 )

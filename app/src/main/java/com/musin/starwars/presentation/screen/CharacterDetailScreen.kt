@@ -39,7 +39,7 @@ fun CharacterDetailScreen(
     onBack: () -> Unit,
     viewModel: CharacterDetailViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {

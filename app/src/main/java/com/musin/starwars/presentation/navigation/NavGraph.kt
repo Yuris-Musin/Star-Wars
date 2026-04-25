@@ -20,10 +20,10 @@ fun NavGraph() {
         composable(route = Screen.CharactersList.route) {
             CharactersScreen(
                 // ✅ Лямбда теперь будет получать имя персонажа (String)
-                onCharacterClick = { characterName ->
+                onCharacterClick = { characterId ->
                     navController.navigate(
                         // ✅ Вызываем обновленную функцию createRoute с именем
-                        Screen.CharacterDetail.createRoute(characterName)
+                        Screen.CharacterDetail.createRoute(characterId)
                     )
                 }
             )
@@ -32,10 +32,8 @@ fun NavGraph() {
         composable(
             route = Screen.CharacterDetail.route,
             arguments = listOf(
-                // ✅ Аргумент теперь называется "characterName"
-                navArgument("characterName") {
-                    // ✅ Его тип теперь StringType
-                    type = NavType.StringType
+                navArgument("characterId") {
+                    type = NavType.IntType
                 }
             )
         ) {

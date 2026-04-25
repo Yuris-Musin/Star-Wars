@@ -8,10 +8,7 @@ import javax.inject.Inject
 class GetCharacterDetailsUseCase @Inject constructor(
     private val repository: CharactersRepository
 ) {
-    // ✅ Стала suspend-функцией
-    // ✅ Принимает name: String
-    // ✅ Возвращает Result<Character>, а не Flow
-    suspend operator fun invoke(name: String): Result<Character> {
-        return repository.getCharacterDetails(name)
+    suspend operator fun invoke(id: Int): Result<Character> {
+        return repository.getCharacterDetails(id)
     }
 }

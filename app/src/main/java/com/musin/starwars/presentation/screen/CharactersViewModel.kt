@@ -22,8 +22,8 @@ class CharactersViewModel @Inject constructor(
     private val searchCharactersUseCase: SearchCharactersUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<CharactersListUiState>(CharactersListUiState.Loading)
-    val uiState: StateFlow<CharactersListUiState> = _uiState.asStateFlow()
+    private val _state = MutableStateFlow<CharactersListUiState>(CharactersListUiState.Loading)
+    val state: StateFlow<CharactersListUiState> = _state.asStateFlow()
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
@@ -39,13 +39,13 @@ class CharactersViewModel @Inject constructor(
                 result.fold(
                     onSuccess = { characters ->
                         if (characters.isNotEmpty()) {
-                            _uiState.value = CharactersListUiState.Success(characters)
+                            _state.value = CharactersListUiState.Success(characters)
                         }
                     },
                     onFailure = { error ->
                         // Ошибки от БД тоже стоит обрабатывать
-                        if (_uiState.value is CharactersListUiState.Loading) {
-                            _uiState.value = CharactersListUiState.Error(
+                        if (_state.value is CharactersListUiState.Loading) {
+                            _state.value = CharactersListUiState.Error(
                                 error.message ?: "Ошибка чтения из базы"
                             )
                         }
@@ -56,13 +56,13 @@ class CharactersViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
-            if (_uiState.value !is CharactersListUiState.Success) {
-                _uiState.value = CharactersListUiState.Loading
+            if (_state.value !is CharactersListUiState.Success) {
+                _state.value = CharactersListUiState.Loading
             }
 
             refreshCharactersUseCase()
                 .onFailure { error ->
-                    _uiState.value = CharactersListUiState.Error(
+                    _state.value = CharactersListUiState.Error(
                         error.message ?: "Ошибка загрузки"
                     )
                 }
@@ -75,10 +75,10 @@ class CharactersViewModel @Inject constructor(
             .onEach { result ->
                 result.fold(
                     onSuccess = { characters ->
-                        _uiState.value = CharactersListUiState.Success(characters)
+                        _state.value = CharactersListUiState.Success(characters)
                     },
                     onFailure = { error ->
-                        _uiState.value = CharactersListUiState.Error(
+                        _state.value = CharactersListUiState.Error(
                             error.message ?: "Ошибка поиска"
                         )
                     }

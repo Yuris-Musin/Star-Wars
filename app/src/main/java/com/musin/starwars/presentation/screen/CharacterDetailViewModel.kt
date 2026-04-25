@@ -17,28 +17,28 @@ class CharacterDetailViewModel @Inject constructor(
     private val getCharacterDetailsUseCase: GetCharacterDetailsUseCase
 ) : ViewModel() {
 
-    private val characterName: String? = savedStateHandle["characterName"]
+    private val id: Int = checkNotNull(savedStateHandle["characterId"])
 
-    private val _uiState = MutableStateFlow<CharacterDetailUiState>(CharacterDetailUiState.Loading)
-    val uiState = _uiState.asStateFlow()
+    private val _state = MutableStateFlow<CharacterDetailUiState>(CharacterDetailUiState.Loading)
+    val state = _state.asStateFlow()
 
     init {
-        if (characterName != null) {
-            loadDetails(characterName)
-        } else {
-            _uiState.value = CharacterDetailUiState.Error("Имя персонажа не было передано")
+        viewModelScope.launch {
+            getCharacterDetailsUseCase(id)
+                .onSuccess { _state.value = CharacterDetailUiState.Success(it) }
+                .onFailure { _state.value = CharacterDetailUiState.Error(it.message ?: "") }
         }
     }
 
-    private fun loadDetails(name: String) {
+    private fun loadDetails(id: Int) {
         viewModelScope.launch {
-            _uiState.value = CharacterDetailUiState.Loading
-            getCharacterDetailsUseCase(name) // Вызываем use case с именем
+            _state.value = CharacterDetailUiState.Loading
+            getCharacterDetailsUseCase(id) // Вызываем use case с именем
                 .onSuccess { character ->
-                    _uiState.value = CharacterDetailUiState.Success(character)
+                    _state.value = CharacterDetailUiState.Success(character)
                 }
                 .onFailure { error ->
-                    _uiState.value = CharacterDetailUiState.Error(error.message ?: "Неизвестная ошибка")
+                    _state.value = CharacterDetailUiState.Error(error.message ?: "Неизвестная ошибка")
                 }
         }
     }

@@ -10,67 +10,40 @@ import com.musin.starwars.data.remote.dto.VehiclesDto
 import com.musin.starwars.domain.entity.Character
 import kotlinx.serialization.json.Json
 
-fun String.extractIdFromUrl(): Int =
-    this.trimEnd('/').split("/").last().toIntOrNull() ?: 0
-
-private fun List<String>.fromListToString(): String =
-    this.joinToString(",")
-
-private fun String.fromStringToList(): List<String> =
-    if (this.isBlank()) emptyList() else this.split(",")
-
-private val json = Json { ignoreUnknownKeys = true }
-
 fun CharactersDto.toDbModel(): CharacterDbModel {
-
     return CharacterDbModel(
-        id = this.url.extractIdFromUrl(),
-        name = this.name,
-        height = this.height,
-        mass = this.mass,
-        hairColor = this.hairColor,
-        eyeColor = this.eyeColor,
-        skinColor = this.skinColor,
-        birthYear = this.birthYear,
-        gender = this.gender,
-        homeWorld = this.homeWorld,
-        films = this.films.fromListToString(),
-        species = this.species.fromListToString(),
-        vehicles = this.vehicles.fromListToString(),
-        starships = this.starships.fromListToString(),
-        url = this.url
+        id = name.hashCode(), // можно потом заменить на UUID
+        name = name,
+        height = height,
+        mass = mass,
+        hairColor = hairColor,
+        eyeColor = eyeColor,
+        skinColor = skinColor,
+        birthYear = birthYear,
+        gender = gender,
+        homeWorld = homeworld?.name ?: "",
+        films = films.map { it.title },
+        species = species.map { it.name },
+        vehicle = vehicles.map { it.name },
+        starship = starships.map { it.name }
     )
 }
 
 fun CharacterDbModel.toDomain(): Character {
     return Character(
-        id = this.id,
-        name = this.name,
-        height = this.height,
-        mass = this.mass,
-        hairColor = this.hairColor,
-        eyeColor = this.eyeColor,
-        skinColor = this.skinColor,
-        birthYear = this.birthYear,
-        gender = this.gender,
-        homeWorld = this.homeWorld,
-        films = this.films.fromStringToList(),
-        species = this.species.fromStringToList(),
-        vehicles = this.vehicles.fromStringToList(),
-        starships = this.starships.fromStringToList(),
-        url = this.url
+        id = id,
+        name = name,
+        height = height,
+        mass = mass,
+        hairColor = hairColor,
+        eyeColor = eyeColor,
+        skinColor = skinColor,
+        birthYear = birthYear,
+        gender = gender,
+        homeWorld = homeWorld,
+        films = films,
+        species = species,
+        vehicles = vehicle,
+        starships = starship
     )
 }
-
-fun FilmDto.toDomain(): String = this.title
-fun SpeciesDto.toDomain(): String = this.name
-fun HomeWorldDto.toDomain(): String = this.name
-fun StarshipsDto.toDomain(): String = this.name
-fun VehiclesDto.toDomain(): String = this.name
-
-
-fun List<CharactersDto>.toDbModelList(): List<CharacterDbModel> =
-    this.map { it.toDbModel() }
-
-fun List<CharacterDbModel>.toDomainList(): List<Character> =
-    this.map { it.toDomain() }

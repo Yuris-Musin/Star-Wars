@@ -13,10 +13,10 @@ data class CharactersDto(
     @SerialName("skin_color") val skinColor: String = "",
     @SerialName("birth_year") val birthYear: String = "",
     @SerialName("gender") val gender: String = "",
-    @SerialName("homeworld") val homeWorld: String = "",
-    @SerialName("films") val films: List<String> = listOf(),
-    @SerialName("species") val species: List<String> = listOf(),
-    @SerialName("vehicles") val vehicles: List<String> = listOf(),
-    @SerialName("starships") val starships: List<String> = listOf(),
+    @SerialName("homeworld") val homeworld: HomeWorldDto? = null,
+    @SerialName("films") val films: List<FilmDto> = emptyList(),
+    @SerialName("species") val species: List<SpeciesDto> = emptyList(),
+    @SerialName("vehicles") val vehicles: List<VehiclesDto> = emptyList(),
+    @SerialName("starships") val starships: List<StarshipsDto> = emptyList(),
     @SerialName("url") val url: String = ""
 )

@@ -18,7 +18,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Converter
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import retrofit2.create
 import javax.inject.Singleton
 
 @Module
@@ -58,7 +57,7 @@ interface DataModule {
             converterFactory: Converter.Factory
         ): Retrofit {
             return Retrofit.Builder()
-                .baseUrl("https://swapi.mimo.dev/api/")
+                .baseUrl("https://swapi.online/api/")
                 .addConverterFactory(converterFactory)
                 .build()
         }
@@ -68,7 +67,7 @@ interface DataModule {
         fun provideApiService(
             retrofit: Retrofit
         ): CharactersApiService {
-            return retrofit.create()
+            return retrofit.create(CharactersApiService::class.java)
         }
 
         @Provides

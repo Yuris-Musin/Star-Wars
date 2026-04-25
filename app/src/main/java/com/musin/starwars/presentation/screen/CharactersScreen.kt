@@ -36,10 +36,10 @@ import com.musin.starwars.domain.entity.Character
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharactersScreen(
-    onCharacterClick: (String) -> Unit,
+    onCharacterClick: (Int) -> Unit,
     viewModel: CharactersViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -93,7 +93,7 @@ fun CharactersScreen(
                         ) { character ->
                             CharacterItem(
                                 character = character,
-                                onClick = { onCharacterClick(character.name) }
+                                onClick = { onCharacterClick(character.id) }
                             )
                         }
                     }
