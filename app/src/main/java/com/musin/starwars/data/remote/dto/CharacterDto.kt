@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class CharactersDto(
+data class CharacterDto(
     @SerialName("name") val name: String = "",
     @SerialName("height") val height: String = "",
     @SerialName("mass") val mass: String = "",
@@ -13,10 +13,10 @@ data class CharactersDto(
     @SerialName("skin_color") val skinColor: String = "",
     @SerialName("birth_year") val birthYear: String = "",
     @SerialName("gender") val gender: String = "",
-    @SerialName("homeworld") val homeworld: HomeWorldDto? = null,
-    @SerialName("films") val films: List<FilmDto> = emptyList(),
-    @SerialName("species") val species: List<SpeciesDto> = emptyList(),
-    @SerialName("vehicles") val vehicles: List<VehiclesDto> = emptyList(),
-    @SerialName("starships") val starships: List<StarshipsDto> = emptyList(),
+    @SerialName("homeworld") val homeworld: String = "",
+    @SerialName("films") val films: List<String> = emptyList(),
+    @SerialName("species") val species: List<String> = emptyList(),
+    @SerialName("vehicles") val vehicles: List<String> = emptyList(),
+    @SerialName("starships") val starships: List<String> = emptyList(),
     @SerialName("url") val url: String = ""
 )

@@ -1,25 +1,25 @@
 package com.musin.starwars.presentation.screen
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.musin.starwars.domain.entity.Character
-import com.musin.starwars.domain.usecase.GetCharactersUseCase
-import com.musin.starwars.domain.usecase.RefreshCharactersUseCase
-import com.musin.starwars.domain.usecase.SearchCharactersUseCase
+import com.musin.starwars.domain.repository.CharactersRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import javax.inject.Inject
+import kotlin.time.measureTime
 
 @HiltViewModel
 class CharactersViewModel @Inject constructor(
-    private val getCharactersUseCase: GetCharactersUseCase,
-    private val refreshCharactersUseCase: RefreshCharactersUseCase,
-    private val searchCharactersUseCase: SearchCharactersUseCase
+    private val repository: CharactersRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<CharactersListUiState>(CharactersListUiState.Loading)
@@ -28,67 +28,104 @@ class CharactersViewModel @Inject constructor(
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
+    private var searchJob: Job? = null
+
     init {
-        observeCharacters()
-        refresh()
+        loadData()
     }
 
-    private fun observeCharacters() {
-        getCharactersUseCase()
-            .onEach { result ->
-                result.fold(
-                    onSuccess = { characters ->
-                        if (characters.isNotEmpty()) {
-                            _state.value = CharactersListUiState.Success(characters)
-                        }
-                    },
-                    onFailure = { error ->
-                        // Ошибки от БД тоже стоит обрабатывать
-                        if (_state.value is CharactersListUiState.Loading) {
-                            _state.value = CharactersListUiState.Error(
-                                error.message ?: "Ошибка чтения из базы"
-                            )
-                        }
+    private fun loadData() {
+        viewModelScope.launch {
+            _state.value = CharactersListUiState.Loading
+
+            try {
+                val dbCharacters = repository.getCharacters().first()
+
+                if (dbCharacters.isNotEmpty()) {
+                    _state.value = CharactersListUiState.Success(dbCharacters)
+                    return@launch
+                }
+
+                val networkSuccess = try {
+                    withTimeout(15000) {
+                        repository.refreshCharacters()
                     }
-                )
-            }.launchIn(viewModelScope)
+                    true
+                } catch (e: TimeoutCancellationException) {
+                    false
+                } catch (e: Exception) {
+                    false
+                }
+
+                val freshCharacters = repository.getCharacters().first()
+                _state.value = when {
+                    freshCharacters.isNotEmpty() -> {
+                        CharactersListUiState.Success(freshCharacters)
+                    }
+                    !networkSuccess -> {
+                        CharactersListUiState.Error("Network timeout. Pull to retry.")
+                    }
+                    else -> {
+                        CharactersListUiState.Empty
+                    }
+                }
+
+            } catch (e: Exception) {
+                _state.value = CharactersListUiState.Error(e.message ?: "Unknown error")
+            }
+        }
     }
 
     fun refresh() {
         viewModelScope.launch {
-            if (_state.value !is CharactersListUiState.Success) {
-                _state.value = CharactersListUiState.Loading
-            }
-
-            refreshCharactersUseCase()
-                .onFailure { error ->
-                    _state.value = CharactersListUiState.Error(
-                        error.message ?: "Ошибка загрузки"
-                    )
+            _state.value = CharactersListUiState.Loading
+            try {
+                withTimeout(15000) {
+                    repository.refreshCharacters()
                 }
+                val characters = repository.getCharacters().first()
+                _state.value = if (characters.isEmpty()) {
+                    CharactersListUiState.Empty
+                } else {
+                    CharactersListUiState.Success(characters)
+                }
+            } catch (e: Exception) {
+                _state.value = CharactersListUiState.Error(e.message ?: "Refresh failed")
+            }
         }
     }
 
     fun onSearchQueryChange(query: String) {
         _searchQuery.value = query
-        searchCharactersUseCase(query)
-            .onEach { result ->
-                result.fold(
-                    onSuccess = { characters ->
-                        _state.value = CharactersListUiState.Success(characters)
-                    },
-                    onFailure = { error ->
-                        _state.value = CharactersListUiState.Error(
-                            error.message ?: "Ошибка поиска"
-                        )
-                    }
-                )
-            }.launchIn(viewModelScope)
+        searchJob?.cancel()
+
+        if (query.isBlank()) {
+            val time = measureTime {
+                loadData()
+            }
+            println("Time: $time")
+            return
+        }
+
+        searchJob = viewModelScope.launch {
+            _state.value = CharactersListUiState.Loading
+            try {
+                val characters = repository.searchCharacters(query).first()
+                _state.value = if (characters.isEmpty()) {
+                    CharactersListUiState.Empty
+                } else {
+                    CharactersListUiState.Success(characters)
+                }
+            } catch (e: Exception) {
+                _state.value = CharactersListUiState.Error(e.message ?: "Search error")
+            }
+        }
     }
 }
 
 sealed interface CharactersListUiState {
     data object Loading : CharactersListUiState
+    data object Empty : CharactersListUiState
     data class Success(val characters: List<Character>) : CharactersListUiState
     data class Error(val message: String) : CharactersListUiState
 }

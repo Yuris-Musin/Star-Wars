@@ -79,5 +79,6 @@ dependencies {
     /** Retrofit */
     implementation(libs.retrofit)
     implementation(libs.converter.kotlinx.serialization)
+    implementation(libs.logging.interceptor)
 
 }

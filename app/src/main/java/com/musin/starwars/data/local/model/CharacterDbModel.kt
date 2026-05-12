@@ -1,4 +1,4 @@
-package com.musin.starwars.data.local
+package com.musin.starwars.data.local.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -17,6 +17,6 @@ data class CharacterDbModel(
     val homeWorld: String,
     val films: List<String>,
     val species: List<String>,
-    val vehicle: List<String>,
-    val starship: List<String>
+    val vehicles: List<String>,
+    val starships: List<String>
 )

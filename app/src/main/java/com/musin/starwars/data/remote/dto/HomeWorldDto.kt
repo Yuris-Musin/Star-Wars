@@ -5,6 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class HomeWorldDto(
-    @SerialName("name")
-    val name: String = ""
+    @SerialName("name") val name: String = "",
+    @SerialName("url") val url: String = ""
 )

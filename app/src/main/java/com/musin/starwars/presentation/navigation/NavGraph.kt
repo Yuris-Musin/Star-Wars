@@ -1,6 +1,7 @@
 package com.musin.starwars.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -10,19 +11,20 @@ import com.musin.starwars.presentation.screen.CharacterDetailScreen
 import com.musin.starwars.presentation.screen.CharactersScreen
 
 @Composable
-fun NavGraph() {
+fun NavGraph(
+    modifier: Modifier = Modifier
+) {
     val navController = rememberNavController()
 
     NavHost(
         navController = navController,
-        startDestination = Screen.CharactersList.route
+        startDestination = Screen.CharactersList.route,
+        modifier = modifier
     ) {
         composable(route = Screen.CharactersList.route) {
             CharactersScreen(
-                // ✅ Лямбда теперь будет получать имя персонажа (String)
                 onCharacterClick = { characterId ->
                     navController.navigate(
-                        // ✅ Вызываем обновленную функцию createRoute с именем
                         Screen.CharacterDetail.createRoute(characterId)
                     )
                 }
@@ -33,7 +35,7 @@ fun NavGraph() {
             route = Screen.CharacterDetail.route,
             arguments = listOf(
                 navArgument("characterId") {
-                    type = NavType.IntType
+                    type = NavType.StringType
                 }
             )
         ) {

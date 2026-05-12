@@ -1,247 +1,245 @@
 package com.musin.starwars.presentation.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musin.starwars.domain.entity.Character
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharacterDetailScreen(
     onBack: () -> Unit,
     viewModel: CharacterDetailViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.state.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    val title = (uiState as? CharacterDetailUiState.Success)
-                        ?.character?.name ?: "Детали"
-                    Text(text = title)
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
-            )
-        }
-    ) { paddingValues ->
-        when (val state = uiState) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF0B0C15))
+    ) {
+        when (val currentState = state) {
             is CharacterDetailUiState.Loading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center),
+                    color = Color(0xFFFFD700)
+                )
+            }
+            is CharacterDetailUiState.Error -> {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.align(Alignment.Center)
                 ) {
-                    CircularProgressIndicator()
+                    Text(
+                        text = "Error: ${currentState.message}",
+                        color = Color(0xFFFF4444),
+                        fontSize = 16.sp
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(
+                        onClick = { viewModel.loadDetails() },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD700))
+                    ) {
+                        Text("Retry", color = Color(0xFF0B0C15))
+                    }
                 }
             }
             is CharacterDetailUiState.Success -> {
                 CharacterDetailContent(
-                    character = state.character,
-                    modifier = Modifier.padding(paddingValues)
+                    character = currentState.character
                 )
             }
-            is CharacterDetailUiState.Error -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = state.message,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        TextButton(onClick = onBack) {
-                            Text(text = "Назад")
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CharacterDetailContent(
-    character: Character,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-
-        InfoCard(title = "Основная информация") {
-            InfoRow(label = "Имя", value = character.name)
-            InfoRow(label = "Пол", value = character.gender)
-            InfoRow(label = "Год рождения", value = character.birthYear)
-            InfoRow(label = "Рост", value = character.height) // убрал "см" для чистоты
-            InfoRow(label = "Масса", value = character.mass)   // убрал "кг"
         }
 
-        InfoCard(title = "Внешность") {
-            InfoRow(label = "Цвет волос", value = character.hairColor)
-            InfoRow(label = "Цвет глаз", value = character.eyeColor)
-            InfoRow(label = "Цвет кожи", value = character.skinColor)
-        }
-
-        // ✅ ИСПРАВЛЕНО: film теперь просто String
-        if (character.films.isNotEmpty()) {
-            InfoCard(title = "Фильмы (${character.films.size})") {
-                character.films.forEach { film ->
-                    Text(
-                        text = "• $film",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(vertical = 2.dp)
-                    )
-                }
-            }
-        }
-
-        // ✅ ИСПРАВЛЕНО: ship теперь просто String
-        if (character.starships.isNotEmpty()) {
-            InfoCard(title = "Звёздные корабли (${character.starships.size})") {
-                character.starships.forEach { ship ->
-                    Text(
-                        text = "• $ship",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(vertical = 2.dp)
-                    )
-                }
-            }
-        }
-
-        // ✅ ИСПРАВЛЕНО: vehicle теперь просто String
-        if (character.vehicles.isNotEmpty()) {
-            InfoCard(title = "Транспорт (${character.vehicles.size})") {
-                character.vehicles.forEach { vehicle ->
-                    Text(
-                        text = "• $vehicle",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(vertical = 2.dp)
-                    )
-                }
-            }
-        }
-
-        // ✅ ИСПРАВЛЕНО: sp теперь просто String
-        if (character.species.isNotEmpty()) {
-            InfoCard(title = "Виды (${character.species.size})") {
-                character.species.forEach { sp ->
-                    Text(
-                        text = "• $sp",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(vertical = 2.dp)
-                    )
-                }
-            }
-        }
-
-        // ✅ ИСПРАВЛЕНО: homeWorld теперь просто String
-        InfoCard(title = "Родная планета") {
+        IconButton(
+            onClick = onBack,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp)
+        ) {
             Text(
-                text = character.homeWorld,
-                style = MaterialTheme.typography.bodyMedium,
+                text = "←",
+                color = Color(0xFFFFD700),
+                fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
             )
         }
     }
 }
 
+@Composable
+private fun CharacterDetailContent(
+    character: Character
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
+            .padding(top = 60.dp)
+    ) {
+
+        Box(
+            modifier = Modifier
+                .size(120.dp)
+                .align(Alignment.CenterHorizontally)
+                .background(Color(0xFFFFD700), shape = MaterialTheme.shapes.large),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = character.name.first().toString(),
+                color = Color(0xFF0B0C15),
+                fontSize = 48.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = character.name,
+            color = Color(0xFFFFD700),
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        DetailSection(title = "Basic Info") {
+            DetailRow(label = "Height", value = character.height)
+            DetailRow(label = "Mass", value = character.mass)
+            DetailRow(label = "Hair Color", value = character.hairColor)
+            DetailRow(label = "Skin Color", value = character.skinColor)
+            DetailRow(label = "Eye Color", value = character.eyeColor)
+            DetailRow(label = "Birth Year", value = character.birthYear)
+            DetailRow(label = "Gender", value = character.gender)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        DetailSection(title = "Homeworld") {
+            DetailRow(label = "Planet", value = character.homeWorld)
+        }
+
+        if (character.films.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            DetailSection(title = "Films") {
+                character.films.forEach { film ->
+                    DetailRow(label = "", value = film)
+                }
+            }
+        }
+
+        if (character.species.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            DetailSection(title = "Species") {
+                character.species.forEach { species ->
+                    DetailRow(label = "", value = species)
+                }
+            }
+        }
+
+        if (character.vehicles.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            DetailSection(title = "Vehicles") {
+                character.vehicles.forEach { vehicle ->
+                    DetailRow(label = "", value = vehicle)
+                }
+            }
+        }
+
+        if (character.starships.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            DetailSection(title = "Starships") {
+                character.starships.forEach { starship ->
+                    DetailRow(label = "", value = starship)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+    }
+}
 
 @Composable
-private fun InfoCard(
+private fun DetailSection(
     title: String,
-    content: @Composable () -> Unit
+    content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1C2E)),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = Color(0xFFFFD700),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
             )
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
+            Spacer(modifier = Modifier.height(12.dp))
             content()
         }
     }
 }
 
 @Composable
-private fun InfoRow(
+private fun DetailRow(
     label: String,
     value: String
 ) {
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
+        if (label.isNotEmpty()) {
+            Text(
+                text = "$label:",
+                color = Color.Gray,
+                fontSize = 16.sp
+            )
+        }
         Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = value.ifBlank { "Нет данных" },
-            style = MaterialTheme.typography.bodyMedium
+            text = value,
+            color = Color.White,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium
         )
     }
 }

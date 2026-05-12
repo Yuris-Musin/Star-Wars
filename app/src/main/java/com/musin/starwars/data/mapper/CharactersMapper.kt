@@ -1,18 +1,25 @@
 package com.musin.starwars.data.mapper
 
-import com.musin.starwars.data.local.CharacterDbModel
-import com.musin.starwars.data.remote.dto.CharactersDto
+import com.musin.starwars.data.local.model.CharacterDbModel
+import com.musin.starwars.data.local.model.FilmDbModel
+import com.musin.starwars.data.local.model.HomeWorldDbModel
+import com.musin.starwars.data.local.model.SpeciesDbModel
+import com.musin.starwars.data.local.model.StarshipDbModel
+import com.musin.starwars.data.local.model.VehicleDbModel
 import com.musin.starwars.data.remote.dto.FilmDto
 import com.musin.starwars.data.remote.dto.HomeWorldDto
-import com.musin.starwars.data.remote.dto.SpeciesDto
-import com.musin.starwars.data.remote.dto.StarshipsDto
-import com.musin.starwars.data.remote.dto.VehiclesDto
+import com.musin.starwars.data.remote.dto.CharacterDto
+import com.musin.starwars.data.remote.dto.SpecieDto
+import com.musin.starwars.data.remote.dto.StarshipDto
+import com.musin.starwars.data.remote.dto.VehicleDto
 import com.musin.starwars.domain.entity.Character
-import kotlinx.serialization.json.Json
 
-fun CharactersDto.toDbModel(): CharacterDbModel {
+fun CharacterDto.toDbModel(): CharacterDbModel {
+    val extractedId = url.trimEnd('/').split("/").lastOrNull()?.toIntOrNull()
+        ?: name.hashCode()
+
     return CharacterDbModel(
-        id = name.hashCode(), // можно потом заменить на UUID
+        id = extractedId,
         name = name,
         height = height,
         mass = mass,
@@ -21,15 +28,21 @@ fun CharactersDto.toDbModel(): CharacterDbModel {
         skinColor = skinColor,
         birthYear = birthYear,
         gender = gender,
-        homeWorld = homeworld?.name ?: "",
-        films = films.map { it.title },
-        species = species.map { it.name },
-        vehicle = vehicles.map { it.name },
-        starship = starships.map { it.name }
+        homeWorld = homeworld,
+        films = films,
+        species = species,
+        vehicles = vehicles,
+        starships = starships
     )
 }
 
-fun CharacterDbModel.toDomain(): Character {
+fun CharacterDbModel.toDomain(
+    planetName: String = homeWorld,
+    filmNames: List<String> = films,
+    speciesNames: List<String> = species,
+    vehicleNames: List<String> = vehicles,
+    starshipNames: List<String> = starships
+): Character {
     return Character(
         id = id,
         name = name,
@@ -40,10 +53,40 @@ fun CharacterDbModel.toDomain(): Character {
         skinColor = skinColor,
         birthYear = birthYear,
         gender = gender,
-        homeWorld = homeWorld,
-        films = films,
-        species = species,
-        vehicles = vehicle,
-        starships = starship
+        homeWorld = planetName,
+        films = filmNames,
+        species = speciesNames,
+        vehicles = vehicleNames,
+        starships = starshipNames
     )
+}
+
+fun HomeWorldDto.toDbModel(): HomeWorldDbModel {
+    val extractedId = url.trimEnd('/').split("/").lastOrNull()?.toIntOrNull()
+        ?: name.hashCode()
+    return HomeWorldDbModel(id = extractedId, name = name, url = url)
+}
+
+fun FilmDto.toDbModel(): FilmDbModel {
+    val extractedId = url.trimEnd('/').split("/").lastOrNull()?.toIntOrNull()
+        ?: title.hashCode()
+    return FilmDbModel(id = extractedId, title = title, url = url)
+}
+
+fun SpecieDto.toDbModel(): SpeciesDbModel {
+    val extractedId = url.trimEnd('/').split("/").lastOrNull()?.toIntOrNull()
+        ?: name.hashCode()
+    return SpeciesDbModel(id = extractedId, name = name, url = url)
+}
+
+fun VehicleDto.toDbModel(): VehicleDbModel {
+    val extractedId = url.trimEnd('/').split("/").lastOrNull()?.toIntOrNull()
+        ?: name.hashCode()
+    return VehicleDbModel(id = extractedId, name = name, url = url)
+}
+
+fun StarshipDto.toDbModel(): StarshipDbModel {
+    val extractedId = url.trimEnd('/').split("/").lastOrNull()?.toIntOrNull()
+        ?: name.hashCode()
+    return StarshipDbModel(id = extractedId, name = name, url = url)
 }

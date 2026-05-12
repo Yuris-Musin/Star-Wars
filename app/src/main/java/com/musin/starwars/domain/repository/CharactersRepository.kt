@@ -5,12 +5,11 @@ import kotlinx.coroutines.flow.Flow
 
 interface CharactersRepository {
 
-    fun getCharacters(): Flow<Result<List<Character>>>
+    fun getCharacters(): Flow<List<Character>>
 
-    suspend fun getCharacterDetails(id: Int): Result<Character>
+    suspend fun getCharacterDetails(id: Int): Character
 
-    suspend fun refreshCharacters(): Result<Unit>
+    suspend fun refreshCharacters()
 
-    fun searchCharacters(query: String): Flow<Result<List<Character>>>
-
+    fun searchCharacters(query: String): Flow<List<Character>>
 }
